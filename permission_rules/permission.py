@@ -40,7 +40,6 @@ class CustomAccessPolicy(AccessPolicy):
             if (action in statement["action"] or "*" in statement["action"]) or (
                 "<safe_methods>" in statement["action"] and request.method in self.SAFE_METHODS
             ):
-
                 matched.append(statement)
 
         return matched
