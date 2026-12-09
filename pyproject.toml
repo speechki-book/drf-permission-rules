@@ -34,10 +34,8 @@ Homepage = "https://github.com/speechki-book/drf-permission-rules"
 
 [dependency-groups]
 dev = [
-    "black>=26.5.1,<27",
-    "isort>=9.0.1,<10",
-    "pyproject-flake8>=7.0.0,<8",
     "lefthook>=2.1.12,<3",
+    "ruff>=0.17,<0.18",
 ]
 
 [build-system]
@@ -50,68 +48,45 @@ packages = ["permission_rules"]
 [tool.hatch.build.targets.sdist]
 exclude = ["tests*", ".memory"]
 
-
-[tool.black]
+[tool.ruff]
 line-length = 119
-include = '\.pyi?$'
-exclude = '''
-/(
-    \.git
-  | \.hg
-  | \.mypy_cache
-  | \.tox
-  | \.venv
-  | _build
-  | buck-out
-  | build
-  | dist
-  | app/protobuf
-  | setup.py
-)/
-'''
+target-version = "py310"
+extend-exclude = ["migrations", "setup.py"]
+# lefthook passes explicit filenames ({staged_files}); without force-exclude ruff ignores
+# exclude/extend-exclude for files given directly on the command line.
+force-exclude = true
 
-[tool.flake8]
-ignore = [
-    # Too many leading '#' for block comment ( https://www.flake8rules.com/rules/E266.html )
-    "E266",
-    # Whitespace before ':' ( https://www.flake8rules.com/rules/E203.html )
-    "E203",
-    # Line break occurred before a binary operator ( https://www.flake8rules.com/rules/W503.html )
-    "W503",
-]
-max-line-length = 119
+[tool.ruff.format]
+# ruff >= 0.17 also formats code blocks in Markdown; keep the migration Python-only.
+exclude = ["*.md"]
+
+[tool.ruff.lint]
+# Mapped from flake8 `select = "B,C,E,F,W,T4,B9"`. In practice only the pycodestyle (E/W), pyflakes (F)
+# and mccabe (C90) plugins were installed, so B/B9 (bugbear) were never active and T4 (flake8-mypy) has no
+# ruff equivalent. Old flake8 ignores (E266, E203, W503) are not ruff stable rules, so nothing to ignore.
+select = ["E", "F", "W", "C90"]
+
+[tool.ruff.lint.mccabe]
 max-complexity = 15
-select = "B,C,E,F,W,T4,B9"
-exclude = [
-    # No need to traverse our git directory
-    ".git",
-    # There's no value in checking cache directories
-    "__pycache__",
-    # The old directory contains Flake8 2.0
-    "old",
-    # This contains our built documentation
-    "build",
-    # This contains builds of flake8 that we don't want to check
-    "dist",
-    # django migrations
-    "migrations",
-    "setup.py"
-]
-# Module imported but unused ( https://www.flake8rules.com/rules/F401.html )
-per-file-ignores = [
-  "__init__.py:F401",
-  "apps.py:F401"
+
+[tool.ruff.lint.per-file-ignores]
+"**/__init__.py" = ["F401"]
+"**/apps.py" = ["F401"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["permission_rules"]
+force-sort-within-sections = true
+lines-after-imports = 2
+section-order = [
+  "future",
+  "standard-library",
+  "base-framework",
+  "framework-ext",
+  "third-party",
+  "first-party",
+  "local-folder",
 ]
 
-[tool.isort]
-profile = "black"
-line_length = 119
-only_sections = true
-force_sort_within_sections = true
-lines_after_imports = 2
-lexicographical = true
-sections = ["FUTURE", "STDLIB", "BASEFRAMEWORK", "FRAMEWORKEXT", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
-known_baseframework = ["django"]
-known_frameworkext = ["rest_framework"]
-src_paths = ["permission_rules"]
-skip_glob = ["setup.py"]
+[tool.ruff.lint.isort.sections]
+base-framework = ["django"]
+framework-ext = ["rest_framework"]

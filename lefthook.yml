@@ -1,8 +1,9 @@
 pre-commit:
-  parallel: true
+  # Sequential: `ruff check --fix` and `ruff format` rewrite the same files.
+  parallel: false
   commands:
-    black:
-      run: uv run black {staged_files}
+    1_ruff:
+      run: uv run ruff check --fix {staged_files}
       glob: "*.py"
       exclude:
         - "docs/**"
@@ -11,8 +12,8 @@ pre-commit:
         - ".git/**"
         - ".tox/**"
       stage_fixed: true
-    isort:
-      run: uv run isort {staged_files}
+    2_ruff_format:
+      run: uv run ruff format {staged_files}
       glob: "*.py"
       exclude:
         - "docs/**"
@@ -21,12 +22,3 @@ pre-commit:
         - ".git/**"
         - ".tox/**"
       stage_fixed: true
-    pflake8:
-      run: uv run pflake8 {staged_files}
-      glob: "*.py"
-      exclude:
-        - "docs/**"
-        - "node_modules/**"
-        - "**/migrations/**"
-        - ".git/**"
-        - ".tox/**"
