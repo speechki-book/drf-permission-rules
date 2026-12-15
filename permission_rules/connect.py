@@ -80,8 +80,6 @@ def create_redis_connect():
         "socket_keepalive": config.get("socket_keepalive", DEFAULT_SOCKET_KEEPALIVE),
         "socket_connect_timeout": config.get("socket_connect_timeout", DEFAULT_SOCKET_CONNECT_TIMEOUT),
     }
-    if "socket_timeout" in config:
-        kwargs["socket_timeout"] = config["socket_timeout"]
     pool = redis.ConnectionPool(connection_class=connection_class, retry=Retry(NoBackoff(), 0), **kwargs)
     return redis.Redis.from_pool(pool)
 

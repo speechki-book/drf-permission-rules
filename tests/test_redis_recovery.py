@@ -2,6 +2,7 @@ import socketserver
 import threading
 
 import pytest
+import redis
 from redis.exceptions import AuthenticationError, ConnectionError
 
 from permission_rules import connect
@@ -158,6 +159,19 @@ def test_command_is_not_replayed(redis_server):
         connect.get_redis_connect().set(PREFIX + b"1", b"value")
 
     assert sum(args[0] == b"SET" for _, args in redis_server.requests) == 1
+
+
+def test_connect_timeout_does_not_change_command_timeout(monkeypatch):
+    config = connect.PERMISSION_RULES_SETTINGS["redis"]
+    monkeypatch.setitem(config, "socket_timeout", 0.01)
+    monkeypatch.setitem(config, "socket_connect_timeout", 1.25)
+
+    with redis.Redis() as default_client, connect.create_redis_connect() as client:
+        default_connection = default_client.connection_pool.make_connection()
+        connection = client.connection_pool.make_connection()
+
+        assert connection.socket_connect_timeout == 1.25
+        assert connection.socket_timeout == default_connection.socket_timeout
 
 
 def test_negative_connect_retries_are_rejected(monkeypatch):
